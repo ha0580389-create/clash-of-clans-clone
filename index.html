@@ -70,6 +70,7 @@ function renderResources(){
  document.getElementById('levelText').textContent='المستوى '+state.level+' · '+fmt(state.xp)+' خبرة';
 }
 function setTab(next){tab=next;selected=null;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));render()}
+window.setTab=setTab;
 function render(){
  renderResources();
  const titles={village:'قريتك',army:'جيشك',battle:'ساحة المعركة',shop:'تشييد المملكة'};
@@ -97,6 +98,7 @@ function collectAll(){
  state.buildings.forEach(b=>{const info=catalog.find(x=>x.id===b.id);if(info&&info.yield)Object.entries(info.yield).forEach(([k,v])=>{total[k]+=v*b.level*5})});
  total.gold+=80;Object.entries(total).forEach(([k,v])=>state[k]=(state[k]||0)+v);state.xp+=10;save();render();toast('تم جمع الموارد من مبانيك');
 }
+window.collectAll=collectAll;
 function renderShop(){
  const items=catalog.map(it=>'<div class="shop-item">'+image(it.art,it.name)+'<b>'+it.name+'</b><small>'+resourceCost(it.cost)+'</small><button '+(!canPay(it.cost)?'disabled':'')+' onclick="buildItem(\''+it.id+'\')">بناء</button></div>').join('');
  document.getElementById('view').innerHTML='<div class="panel"><h2>مباني المملكة</h2><p>اختر المبنى المناسب. سيتم وضعه تلقائيًا في مساحة فارغة من قريتك.</p><div class="shop-grid">'+items+'</div></div>';
