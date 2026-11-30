@@ -1,10 +1,6 @@
 name: Build original Unity client for WebGL
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-original-unity-webgl.yml'
   workflow_dispatch:
 
 permissions:
@@ -43,6 +39,34 @@ jobs:
             echo "Add the three secrets in Settings > Secrets and variables > Actions, then run this workflow again."
             exit 1
           fi
+
+      - name: Validate Unity license file format
+        shell: bash
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import sys
+          import xml.etree.ElementTree as ET
+
+          license_text = os.environ.get("UNITY_LICENSE", "").strip()
+          try:
+              root = ET.fromstring(license_text)
+          except ET.ParseError:
+              print("::error::UNITY_LICENSE is not a valid raw XML .ulf license file.")
+              print("Open Unity Hub on Windows, activate your free Personal license,")
+              print("then copy the complete C:\\ProgramData\\Unity\\Unity_lic.ulf contents")
+              print("into the existing UNITY_LICENSE repository secret. Do not base64-encode it.")
+              sys.exit(1)
+
+          if root.find(".//License") is None:
+              print("::error::UNITY_LICENSE XML does not contain the expected Unity License element.")
+              print("Replace it with the complete Unity Hub Unity_lic.ulf file contents.")
+              sys.exit(1)
+
+          print("Unity license XML format check passed (license data was not printed).")
+          PY
 
       - name: Cache Unity Library
         uses: actions/cache@v4
