@@ -14,8 +14,14 @@ This repository keeps the original Unity client in `Client/`, the original .NET 
 
 The workflow uses the exact project version recorded in `Client/ProjectSettings/ProjectVersion.txt` (Unity 2023.2.1f1) and the scenes already enabled in `Client/ProjectSettings/EditorBuildSettings.asset`.
 
-## Important: browser networking is a separate required step
+## Important: mobile support and browser networking
 
-The existing client connects to the original server over raw TCP and UDP. Browsers (and therefore Unity WebGL inside an AppCreator24 WebView) do not expose raw TCP/UDP sockets to game code. A successful WebGL compilation alone does **not** mean login, saving, multiplayer, battles, or chat will work. The client/server transport must be adapted to WebSockets while preserving the original packet protocol and game logic before this build can be called playable.
+Unity 2023.2 documents its Web platform as unsupported on mobile devices. Some Android phones may run it, but this is not a dependable AppCreator24/WebView target and must be tested on the actual phone before release. See the [Unity 2023.2 browser compatibility notes](https://docs.unity3d.com/2023.2/Manual/webgl-browsercompatibility.html).
+
+The existing client also connects to the original server over raw TCP and UDP. Browsers do not expose raw IP sockets to Unity Web builds, and Unity 2023.2 specifically states that `.NET System.Net` networking classes are unsupported there. See [Unity's Web networking documentation](https://docs.unity3d.com/2023.2/Manual/webgl-networking.html). The client/server transport must be adapted to WebSockets while preserving the original packet protocol and game logic before this build can be called playable.
+
+## Build status
+
+A successful WebGL compilation alone does **not** mean login, saving, multiplayer, battles, or chat will work. The WebSocket transport work has not been implemented yet.
 
 No Unity source, scene, prefab, art, server, or database files are rewritten by the build workflow.
