@@ -1,6 +1,10 @@
 name: Build original Unity client for WebGL
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-original-unity-webgl.yml'
   workflow_dispatch:
 
 permissions:
